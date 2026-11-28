@@ -17,6 +17,15 @@ test("native hash navigation, keyboard focus, interactions and responsive layout
         assert.equal(await accounts.getAttribute("aria-current"), "location");
         assert.equal(await page.locator(".account-editor").count(), 3);
 
+        // Modified activation must not mark an unopened section as current.
+        await optimize.evaluate(el => {
+          window.addEventListener("click", event => event.preventDefault(), { once: true });
+          el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ctrlKey: true }));
+        });
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
+        assert.equal(await accounts.getAttribute("aria-current"), "location");
+        assert.equal(await optimize.getAttribute("aria-current"), null);
+
         // Native links create separate browser history entries.
         await optimize.click();
         await page.waitForURL("**/#optimize");
