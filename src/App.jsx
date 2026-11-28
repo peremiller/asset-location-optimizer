@@ -105,7 +105,9 @@ function calculateTaxDrag(accounts, allocations, targetBondPercent, rates) {
 
 function Step({ id, number, label, active, onClick }) {
   return (
-    <a className={`step ${active ? "is-active" : ""}`} href={`#${id}`} aria-current={active ? "location" : undefined} onClick={onClick}>
+    <a className={`step ${active ? "is-active" : ""}`} href={`#${id}`} aria-current={active ? "location" : undefined} onClick={(event) => {
+      if (!event.defaultPrevented && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) onClick?.();
+    }}>
       <span className="step-number">{number}</span>
       <span>{label}</span>
     </a>
